@@ -1,0 +1,20 @@
+# Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+
+# Visual Studio user state
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Visual SourceSafe client state from the 2008 project
+vssver2.scc
+
+# Visual Studio upgrade report (generated in 2008/2017)
+_UpgradeReport_Files/
+UpgradeLog*.XML
+UpgradeLog*.htm
