@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A self-contained verification harness (it needs no NuGet packages).
+    It compiles the ORIGINAL 2008 Calculations.cs unchanged, and checks that:
+      1. in LegacyCompatible mode the port gives exactly the same layouts as the legacy code;
+      2. in the default mode every plan is geometrically valid: pieces stay inside the trimmed sheet, kerfs are
+         respected, the cuts are guillotine cuts, each stock sheet is used once, and the waste adds up.
+    Run it with: dotnet run -c Release
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS0168;CS0219;CS0414;CS0162;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625;CS8632;CS0649</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\Calculations.cs" Link="Legacy\Calculations.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TSpack.Core\TSpack.Core.csproj" />
+  </ItemGroup>
+
+</Project>
