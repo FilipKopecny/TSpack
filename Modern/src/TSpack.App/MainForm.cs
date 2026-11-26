@@ -71,8 +71,13 @@ public sealed class MainForm : Form
     private readonly ToolStripStatusLabel _status = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
     private readonly ToolTip _tips = new();
 
-    public MainForm()
+    private readonly StartupOptions _startup;
+
+    public MainForm() : this(new StartupOptions()) { }
+
+    public MainForm(StartupOptions startup)
     {
+        _startup = startup;
         Text = "TSpack: guillotine cut optimizer";
         MinimumSize = new Size(1000, 640);
         Size = new Size(1360, 820);
@@ -89,27 +94,30 @@ public sealed class MainForm : Form
 
         _gridStocks.DataSource = _stocks;
         _gridPieces.DataSource = _pieces;
-        GenerateRandom();
+        if (startup.Trace) _rTrace.Checked = true;
+        if (startup.MixedStock)
+        {
+            _nStocks.Value = 30;
+            _sLenR.Value = 250;
+            _sWidR.Value = 40;
+        }
+
+        GenerateRandom(startup.Seed);
         Shown += async (_, _) =>
         {
             await RunAsync();   // the legacy form also optimised on Shown
-            if (SnapshotPath is not null)
+            if (_startup.Zoom is { } z) _canvas.Zoom = z;
+            if (_startup.Tab is { } t && t >= 0 && t < _tabs.TabCount) _tabs.SelectedIndex = t;
+            if (_startup.SnapshotPath is { } path)
             {
                 await Task.Delay(300);
                 using var bmp = new Bitmap(Width, Height);
                 DrawToBitmap(bmp, new Rectangle(Point.Empty, Size));
-                bmp.Save(SnapshotPath, ImageFormat.Png);
+                bmp.Save(path, ImageFormat.Png);
                 Close();
             }
         };
     }
-
-    /// <summary>Set by the command line option --snapshot &lt;png&gt;: optimise, save a screenshot of the window, exit.</summary>
-    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public string? SnapshotPath { get; init; }
-
-    /// <summary>Command line option --trace: start with TRACE selected.</summary>
-    public void SelectTrace() => _rTrace.Checked = true;
 
     // ------------------------------------------------------------------ layout
 
@@ -408,12 +416,14 @@ public sealed class MainForm : Form
         a > 10_000 ? $"{a / 100:0.##} cm²" :
         $"{a:0.##} mm²";
 
-    private void GenerateRandom()
+    private void GenerateRandom() => GenerateRandom(null);
+
+    private void GenerateRandom(int? seed)
     {
         var spec = new DataIO.RandomSpec(
             (int)_nPieces.Value, (int)_pLen.Value, (int)_pLenR.Value, (int)_pWid.Value, (int)_pWidR.Value,
             (int)_nStocks.Value, (int)_sLen.Value, (int)_sLenR.Value, (int)_sWid.Value, (int)_sWidR.Value);
-        var (pieces, stocks) = DataIO.Generate(spec);
+        var (pieces, stocks) = DataIO.Generate(spec, seed);
         Fill(_pieces, pieces.Select(p => (p.Id, p.Length, p.Width)));
         Fill(_stocks, stocks.Select(s => (s.Id, s.Length, s.Width)));
         _status.Text = $"Generated {pieces.Count} pieces and {stocks.Count} stock sheets.";

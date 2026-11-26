@@ -16,6 +16,40 @@ Modern/
   tests/TSpack.Verify/ verification harness, which compiles the ORIGINAL Calculations.cs for parity checks
 ```
 
+## Screenshots
+
+**TILE**, the default algorithm, on 300 random pieces and 350 × 60 bands. Each column is one band: orange is
+pieces, red is waste, green is the leftover returned to stock, and dashed lines are the full-width strip cuts.
+The status bar shows the band count, waste and run time.
+
+![TILE cutting plan](docs/screenshots/tile-plan.png)
+
+**TRACE** on the same pieces: the backtracking search fills each band strip by strip. Here it uses the same
+12 bands as TILE, but wastes 4.5 % instead of 8.7 %.
+
+![TRACE cutting plan](docs/screenshots/trace-plan.png)
+
+**Stock of different sizes.** Each stock entry is used once, and smaller bands are used where they fit.
+
+![TILE with stock bands of different sizes](docs/screenshots/mixed-stock.png)
+
+**Zoomed in.** Piece ids, the kerf gaps between pieces and the strip cuts. Hovering over a piece shows its size
+and position.
+
+![Zoomed-in cutting plan](docs/screenshots/plan-detail.png)
+
+**Solution table**: one row per piece with its band and position, ready for CSV export.
+
+![Solution table](docs/screenshots/solution-table.png)
+
+The screenshots are reproducible: the app can generate a seeded instance, optimize it, save a picture of its window and exit.
+
+```bash
+dotnet run -c Release --project src/TSpack.App -- --seed 7 --snapshot docs/screenshots/tile-plan.png
+```
+
+Other options: `--trace`, `--mixed-stock`, `--zoom 3.2` (pixels per unit) and `--tab 3` (which tab to show).
+
 ## Build and run
 
 Requires the .NET 10 SDK.
@@ -28,7 +62,7 @@ dotnet run -c Release --project src/TSpack.App
 dotnet run -c Release --project tests/TSpack.Verify
 ```
 
-App command-line options: `--trace` starts with TRACE selected; `--snapshot out.png` optimizes, saves a screenshot and exits.
+App command-line options: `--trace`, `--mixed-stock`, `--seed n`, `--zoom z`, `--tab i` and `--snapshot out.png` (see Screenshots).
 
 ## The two algorithms (both recovered from the legacy code)
 
